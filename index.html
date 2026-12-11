@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulasi SKD CPNS</title>
+<style>
+:root{--bg:#eef2f7;--card:#fff;--ink:#1d2733;--mut:#5d6b7a;--line:#d3dbe5;--blue:#1b4f8f;--blue2:#2a6cc0;--ok:#2e9b4f;--rg:#f0a800;--bad:#c0392b}
+@media (prefers-color-scheme:dark){:root{--bg:#141a22;--card:#1d2631;--ink:#e6ecf3;--mut:#9aa8b8;--line:#334255;--blue:#2a6cc0;--blue2:#5b9be6}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",Arial,sans-serif}
+button{font:inherit;cursor:pointer}
+.top{background:#1b4f8f;color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.top b{font-size:17px}.timer{font-size:22px;font-variant-numeric:tabular-nums;background:#0f3566;padding:2px 12px;border-radius:6px}
+.wrap{max-width:1100px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px}
+.main{display:grid;grid-template-columns:1fr 290px;gap:16px}
+@media(max-width:820px){.main{grid-template-columns:1fr}}
+.meta{color:var(--mut);font-size:14px;margin-bottom:8px}
+.q{font-size:17px;margin:0 0 14px;white-space:pre-wrap}
+.opt{display:flex;gap:10px;width:100%;text-align:left;padding:10px 12px;margin:6px 0;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px}
+.opt:hover{border-color:var(--blue2)}
+.opt .l{flex:none;width:26px;height:26px;border-radius:50%;border:1px solid var(--mut);display:grid;place-items:center;font-size:13px}
+.opt.sel{border-color:var(--blue2);background:rgba(42,108,192,.12)}.opt.sel .l{background:var(--blue2);color:#fff;border-color:var(--blue2)}
+.nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.btn{padding:9px 16px;border:0;border-radius:6px;background:var(--blue);color:#fff}
+.btn.rg{background:var(--rg);color:#222}.btn.red{background:var(--bad)}.btn.gh{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn:focus-visible,.opt:focus-visible,.no:focus-visible{outline:3px solid var(--rg);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:6px 0 12px}
+.no{padding:7px 0;border:1px solid var(--line);border-radius:5px;background:var(--card);color:var(--ink);font-size:14px}
+.no.a{background:var(--ok);color:#fff;border-color:var(--ok)}.no.r{background:var(--rg);color:#222;border-color:var(--rg)}.no.c{outline:3px solid var(--blue2)}
+.leg{font-size:13px;color:var(--mut)}.leg i{display:inline-block;width:11px;height:11px;border-radius:2px;margin:0 4px 0 8px;vertical-align:-1px}
+h3{margin:12px 0 2px;font-size:15px}
+input[type=text]{width:100%;padding:10px;font:inherit;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+.hidden{display:none}
+.sc{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:12px 0}
+.sc div{border:1px solid var(--line);border-radius:8px;padding:12px}.sc strong{font-size:26px}
+.rv{border-top:1px solid var(--line);padding:14px 0}.good{color:var(--ok)}.bad{color:var(--bad)}
+.note{background:rgba(42,108,192,.12);border-radius:6px;padding:8px 12px;font-size:14px}
+</style>
+</head>
+<body>
+<div class="top"><b>Simulasi SKD CPNS</b><span id="who"></span><span class="timer hidden" id="tm">100:00</span></div>
+<div class="wrap">
+
+<section id="mulai" class="card">
+  <h2 style="margin-top:0">Simulasi Seleksi Kompetensi Dasar</h2>
+  <p>Tes terdiri dari TWK, TIU, dan TKP dengan waktu 100 menit. Hasil dan pembahasan baru muncul setelah Anda menyelesaikan ujian. Jawaban tersimpan otomatis di browser ini, jadi aman bila halaman terbuka ulang.</p>
+  <p class="note" id="info"></p>
+  <label for="nama">Nama Anda</label>
+  <input type="text" id="nama" placeholder="Contoh: Budi Santoso" autocomplete="name">
+  <div class="nav"><button class="btn" id="go">Mulai ujian</button><button class="btn gh hidden" id="lanjut">Lanjutkan ujian sebelumnya</button></div>
+</section>
+
+<section id="ujian" class="main hidden">
+  <div class="card">
+    <div class="meta" id="meta"></div>
+    <p class="q" id="q"></p>
+    <div id="opts"></div>
+    <div class="nav">
+      <button class="btn gh" id="prev">Sebelumnya</button>
+      <button class="btn rg" id="rg">Ragu-ragu</button>
+      <button class="btn" id="next">Selanjutnya</button>
+    </div>
+  </div>
+  <aside class="card">
+    <div id="panel"></div>
+    <div class="leg"><i style="background:var(--ok)"></i>Dijawab<i style="background:var(--rg)"></i>Ragu-ragu<i style="background:var(--card);border:1px solid var(--line)"></i>Belum</div>
+    <div class="nav"><button class="btn red" id="fin">Selesaikan ujian</button></div>
+  </aside>
+</section>
+
+<section id="hasil" class="hidden"></section>
+</div>
+
+<script src="soal.js"></script>
+<script>
+(function(){
+var S=window.SOAL||[],DUR=100*60,KEY="skd_state_v1",L="ABCDE";
+var PG={TWK:65,TIU:80,TKP:166},FULL={TWK:30,TIU:35,TKP:45};
+var st=null,tick=null;
+function $(i){return document.getElementById(i)}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
+function show(id){["mulai","ujian","hasil"].forEach(function(x){$(x).classList.toggle("hidden",x!==id)});$("tm").classList.toggle("hidden",id!=="ujian")}
+function cnt(s){return S.filter(function(x){return x.s===s}).length}
+
+$("info").textContent="Bank soal saat ini: "+S.length+" soal (TWK "+cnt("TWK")+", TIU "+cnt("TIU")+", TKP "+cnt("TKP")+").";
+var old=load();
+if(old&&!old.done&&old.n===S.length){$("lanjut").classList.remove("hidden")}
+
+function start(resume){
+  if(resume){st=old}else{
+    var n=$("nama").value.trim();
+    if(!n){$("nama").focus();$("nama").placeholder="Isi nama dulu";return}
+    st={nama:n,i:0,ans:S.map(function(){return null}),rg:S.map(function(){return false}),end:Date.now()+DUR*1000,n:S.length,done:false};save();
+  }
+  $("who").textContent=st.nama;show("ujian");draw();
+  clearInterval(tick);tick=setInterval(clock,500);clock();
+}
+function clock(){
+  var s=Math.max(0,Math.round((st.end-Date.now())/1000));
+  $("tm").textContent=("0"+Math.floor(s/60)).slice(-3)+":"+("0"+s%60).slice(-2);
+  if(s<=0){clearInterval(tick);finish(true)}
+}
+function draw(){
+  var x=S[st.i];
+  $("meta").textContent=x.s+" \u2022 "+x.m+" \u2022 Soal "+(st.i+1)+" dari "+S.length;
+  $("q").textContent=x.q;
+  $("opts").innerHTML=x.o.map(function(o,k){
+    return '<button class="opt'+(st.ans[st.i]===k?" sel":"")+'" data-k="'+k+'"><span class="l">'+L[k]+'</span><span>'+esc(o)+'</span></button>'}).join("");
+  $("rg").textContent=st.rg[st.i]?"Batal ragu-ragu":"Ragu-ragu";
+  $("prev").disabled=st.i===0;$("next").disabled=st.i===S.length-1;
+  var h="",cur="";
+  S.forEach(function(q,i){
+    if(q.s!==cur){cur=q.s;h+=(i?'</div>':'')+'<h3>'+cur+'</h3><div class="grid">'}
+    h+='<button class="no'+(st.rg[i]?" r":st.ans[i]!==null?" a":"")+(i===st.i?" c":"")+'" data-i="'+i+'">'+(i+1)+'</button>'});
+  $("panel").innerHTML=h+'</div>';
+}
+$("opts").addEventListener("click",function(e){var b=e.target.closest(".opt");if(!b)return;st.ans[st.i]=+b.dataset.k;save();draw()});
+$("panel").addEventListener("click",function(e){var b=e.target.closest(".no");if(!b)return;st.i=+b.dataset.i;save();draw()});
+$("prev").onclick=function(){st.i--;save();draw()};
+$("next").onclick=function(){st.i++;save();draw()};
+$("rg").onclick=function(){st.rg[st.i]=!st.rg[st.i];save();draw()};
+$("fin").onclick=function(){
+  var u=st.ans.filter(function(a){return a===null}).length,r=st.rg.filter(Boolean).length;
+  if(confirm("Selesaikan ujian sekarang?\nBelum dijawab: "+u+" soal. Ragu-ragu: "+r+" soal."))finish(false)};
+$("go").onclick=function(){start(false)};
+$("lanjut").onclick=function(){start(true)};
+
+function nilai(i){
+  var x=S[i],a=st.ans[i];
+  if(x.s==="TKP")return a===null?0:x.sk[a];
+  return a===x.a?5:0;
+}
+function kunciTxt(x){
+  if(x.s==="TKP"){var k=x.sk.indexOf(5);return "Opsi terbaik (skor 5): "+L[k]+". "+x.o[k]}
+  return L[x.a]+". "+x.o[x.a]}
+function jawabTxt(i){var a=st.ans[i];return a===null?"(tidak dijawab)":L[a]+". "+S[i].o[a]}
+function finish(auto){
+  clearInterval(tick);st.done=true;save();
+  var tot={TWK:0,TIU:0,TKP:0},mx={TWK:0,TIU:0,TKP:0};
+  S.forEach(function(x,i){tot[x.s]+=nilai(i);mx[x.s]+=5});
+  st.tot=tot;st.mx=mx;
+  var full=cnt("TWK")===FULL.TWK&&cnt("TIU")===FULL.TIU&&cnt("TKP")===FULL.TKP;
+  var cards=["TWK","TIU","TKP"].map(function(k){
+    var pg=full?'<br><small>Ambang acuan '+PG[k]+' \u2022 '+(tot[k]>=PG[k]?'<span class="good">tercapai</span>':'<span class="bad">belum tercapai</span>')+'</small>':'';
+    return '<div>'+k+'<br><strong>'+tot[k]+'</strong> / '+mx[k]+pg+'</div>'}).join("");
+  var rv=S.map(function(x,i){
+    var ok=x.s==="TKP"?nilai(i)===5:nilai(i)===5;
+    return '<div class="rv"><div class="meta">'+(i+1)+'. '+x.s+' \u2022 '+esc(x.m)+'</div><p class="q">'+esc(x.q)+'</p>'+
+    '<div>Jawaban Anda: <b class="'+(ok?'good':'bad')+'">'+esc(jawabTxt(i))+'</b>'+(x.s==="TKP"?' (skor '+nilai(i)+')':'')+'</div>'+
+    '<div>Kunci: <b>'+esc(kunciTxt(x))+'</b></div><div class="meta" style="margin-top:6px">Pembahasan: '+esc(x.p)+'</div></div>'}).join("");
+  $("hasil").className="card";
+  $("hasil").innerHTML='<h2 style="margin-top:0">'+(auto?'Waktu habis. ':'')+'Hasil ujian '+esc(st.nama)+'</h2>'+
+    '<div class="sc">'+cards+'</div><div>Total skor: <b>'+(tot.TWK+tot.TIU+tot.TKP)+'</b> / '+(mx.TWK+mx.TIU+mx.TKP)+'</div>'+
+    '<div class="nav"><button class="btn" id="dl">Unduh jawaban, kunci, dan pembahasan</button><button class="btn gh" id="ulang">Ujian baru</button></div>'+
+    '<h3 style="margin-top:20px">Pembahasan</h3>'+rv;
+  show("hasil");window.scrollTo(0,0);
+  $("dl").onclick=unduh;$("ulang").onclick=function(){try{localStorage.removeItem(KEY)}catch(e){};location.reload()};
+}
+function unduh(){
+  var t=st.tot,m=st.mx;
+  var rows=S.map(function(x,i){return '<div style="border-top:1px solid #ccc;padding:10px 0"><b>'+(i+1)+'. ['+x.s+' \u2013 '+esc(x.m)+']</b><p style="white-space:pre-wrap">'+esc(x.q)+'</p><ol type="A">'+
+    x.o.map(function(o){return '<li>'+esc(o)+'</li>'}).join("")+'</ol><p>Jawaban Anda: <b>'+esc(jawabTxt(i))+'</b>'+(x.s==="TKP"?' (skor '+nilai(i)+')':'')+'<br>Kunci: <b>'+esc(kunciTxt(x))+'</b><br>Pembahasan: '+esc(x.p)+'</p></div>'}).join("");
+  var html='<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Hasil SKD - '+esc(st.nama)+'</title><style>body{font:15px/1.5 Arial,sans-serif;max-width:800px;margin:20px auto;padding:0 14px}</style></head><body><h1>Hasil Simulasi SKD CPNS</h1><p>Nama: <b>'+esc(st.nama)+'</b><br>TWK: '+t.TWK+'/'+m.TWK+' \u2022 TIU: '+t.TIU+'/'+m.TIU+' \u2022 TKP: '+t.TKP+'/'+m.TKP+'<br>Total: <b>'+(t.TWK+t.TIU+t.TKP)+'/'+(m.TWK+m.TIU+m.TKP)+'</b></p>'+rows+'</body></html>';
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([html],{type:"text/html"}));
+  a.download="hasil-skd-"+st.nama.replace(/\W+/g,"-").toLowerCase()+".html";
+  document.body.appendChild(a);a.click();a.remove();
+}
+})();
+</script>
+</body>
+</html>
