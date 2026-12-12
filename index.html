@@ -5,42 +5,48 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Simulasi SKD CPNS</title>
 <style>
-:root{--bg:#eef2f7;--card:#fff;--ink:#1d2733;--mut:#5d6b7a;--line:#d3dbe5;--blue:#1b4f8f;--blue2:#2a6cc0;--ok:#2e9b4f;--rg:#f0a800;--bad:#c0392b}
-@media (prefers-color-scheme:dark){:root{--bg:#141a22;--card:#1d2631;--ink:#e6ecf3;--mut:#9aa8b8;--line:#334255;--blue:#2a6cc0;--blue2:#5b9be6}}
+:root{--bg:#f3f0fa;--card:#fff;--ink:#241a3a;--mut:#6b6280;--line:#ddd5ee;--blue:#5b2a9e;--blue2:#7a45cf;--tint:rgba(122,69,207,.11);--ok:#2e9b4f;--rg:#f0a800;--bad:#c0392b;--sh:0 1px 2px rgba(40,20,80,.06),0 8px 24px rgba(40,20,80,.08);--hd:linear-gradient(135deg,#3f1a78,#6a35b8)}
+@media (prefers-color-scheme:dark){:root{--bg:#15101f;--card:#201832;--ink:#ece6f8;--mut:#a79bc0;--line:#3a2e55;--blue:#7a45cf;--blue2:#a98bf0;--tint:rgba(169,139,240,.14);--sh:none;--hd:linear-gradient(135deg,#2b1257,#4a2a8a)}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",Arial,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
 button{font:inherit;cursor:pointer}
-.top{background:#1b4f8f;color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.top b{font-size:17px}.timer{font-size:22px;font-variant-numeric:tabular-nums;background:#0f3566;padding:2px 12px;border-radius:6px}
-.wrap{max-width:1100px;margin:0 auto;padding:16px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px}
-.main{display:grid;grid-template-columns:1fr 290px;gap:16px}
+.top{background:var(--hd);color:#fff;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;position:sticky;top:0;z-index:5;box-shadow:0 2px 12px rgba(40,20,80,.25)}
+.brand b{font-size:18px;letter-spacing:.2px}.brand small{display:block;opacity:.75;font-size:12px}
+.timer{display:flex;align-items:center;gap:5px}.timer span{background:rgba(255,255,255,.16);border-radius:8px;padding:3px 10px;text-align:center;min-width:58px}
+.timer b{display:block;font-size:22px;line-height:1.25;font-variant-numeric:tabular-nums}.timer small{display:block;font-size:10px;opacity:.8;text-transform:uppercase;letter-spacing:.8px}
+.timer i{font-style:normal;opacity:.7}.timer.warn span{background:var(--bad)}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;box-shadow:var(--sh)}
+.main{display:grid;grid-template-columns:1fr 300px;gap:18px;align-items:start}
 @media(max-width:820px){.main{grid-template-columns:1fr}}
-.meta{color:var(--mut);font-size:14px;margin-bottom:8px}
-.q{font-size:17px;margin:0 0 14px;white-space:pre-wrap}
-.opt{display:flex;gap:10px;width:100%;text-align:left;padding:10px 12px;margin:6px 0;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px}
-.opt:hover{border-color:var(--blue2)}
-.opt .l{flex:none;width:26px;height:26px;border-radius:50%;border:1px solid var(--mut);display:grid;place-items:center;font-size:13px}
-.opt.sel{border-color:var(--blue2);background:rgba(42,108,192,.12)}.opt.sel .l{background:var(--blue2);color:#fff;border-color:var(--blue2)}
-.nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
-.btn{padding:9px 16px;border:0;border-radius:6px;background:var(--blue);color:#fff}
-.btn.rg{background:var(--rg);color:#222}.btn.red{background:var(--bad)}.btn.gh{background:transparent;color:var(--ink);border:1px solid var(--line)}
-.btn:focus-visible,.opt:focus-visible,.no:focus-visible{outline:3px solid var(--rg);outline-offset:2px}
+.meta{color:var(--mut);font-size:13px;font-weight:600;letter-spacing:.3px;margin-bottom:10px}
+.q{font-size:17.5px;line-height:1.65;margin:0 0 16px;white-space:pre-wrap}
+.opt{display:flex;gap:12px;width:100%;text-align:left;padding:11px 14px;margin:8px 0;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;transition:border-color .15s,background .15s}
+.opt:hover{border-color:var(--blue2);background:var(--tint)}
+.opt .l{flex:none;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--mut);display:grid;place-items:center;font-size:13px;font-weight:600}
+.opt.sel{border-color:var(--blue2);background:var(--tint)}.opt.sel .l{background:var(--blue);color:#fff;border-color:var(--blue)}
+.nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.btn{padding:10px 18px;border:0;border-radius:8px;background:var(--blue);color:#fff;font-weight:600}.btn:hover{filter:brightness(1.12)}
+.btn:disabled{opacity:.45;cursor:default;filter:none}
+.btn.rg{background:var(--rg);color:#2a1c00}.btn.red{background:var(--bad)}.btn.gh{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn:focus-visible,.opt:focus-visible,.no:focus-visible{outline:3px solid var(--blue2);outline-offset:2px}
+.ptxt{font-size:13px;color:var(--mut);font-weight:600}
+.bar{height:6px;background:var(--line);border-radius:4px;margin:6px 0 4px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--blue2);transition:width .2s}
 .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:6px 0 12px}
-.no{padding:7px 0;border:1px solid var(--line);border-radius:5px;background:var(--card);color:var(--ink);font-size:14px}
-.no.a{background:var(--ok);color:#fff;border-color:var(--ok)}.no.r{background:var(--rg);color:#222;border-color:var(--rg)}.no.c{outline:3px solid var(--blue2)}
-.leg{font-size:13px;color:var(--mut)}.leg i{display:inline-block;width:11px;height:11px;border-radius:2px;margin:0 4px 0 8px;vertical-align:-1px}
-h3{margin:12px 0 2px;font-size:15px}
-input[type=text]{width:100%;padding:10px;font:inherit;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
-.hidden{display:none}
-.sc{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:12px 0}
-.sc div{border:1px solid var(--line);border-radius:8px;padding:12px}.sc strong{font-size:26px}
-.rv{border-top:1px solid var(--line);padding:14px 0}.good{color:var(--ok)}.bad{color:var(--bad)}
-.note{background:rgba(42,108,192,.12);border-radius:6px;padding:8px 12px;font-size:14px}
+.no{padding:7px 0;border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--ink);font-size:14px}
+.no.a{background:var(--ok);color:#fff;border-color:var(--ok)}.no.r{background:var(--rg);color:#2a1c00;border-color:var(--rg)}.no.c{outline:3px solid var(--blue2);outline-offset:1px}
+.leg{font-size:13px;color:var(--mut)}.leg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin:0 4px 0 8px;vertical-align:-1px}
+h3{margin:14px 0 2px;font-size:14px;color:var(--blue2);letter-spacing:.4px}
+input[type=text]{width:100%;padding:11px 12px;font:inherit;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);margin-top:4px}
+.sc{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:14px 0}
+.sc div{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--tint)}.sc strong{font-size:28px;color:var(--blue2)}
+.rv{border-top:1px solid var(--line);padding:16px 0}.good{color:var(--ok)}.bad{color:var(--bad)}
+.note{background:var(--tint);border-radius:8px;padding:9px 14px;font-size:14px}
+.hidden{display:none!important}
 </style>
 </head>
 <body>
-<div class="top"><b>Simulasi SKD CPNS</b><span id="who"></span><span class="timer hidden" id="tm">100:00</span></div>
+<div class="top"><div class="brand"><b>Simulasi SKD CPNS</b><small>Seleksi Kompetensi Dasar</small></div><span id="who"></span><div class="timer hidden" id="tm"></div></div>
 <div class="wrap">
 
 <section id="pilih" class="card"><h2 style="margin-top:0">Pilih paket soal</h2><div id="pk"></div></section>
@@ -66,6 +72,7 @@ input[type=text]{width:100%;padding:10px;font:inherit;border:1px solid var(--lin
     </div>
   </div>
   <aside class="card">
+    <div class="ptxt" id="ptxt"></div><div class="bar"><i id="pbar"></i></div>
     <div id="panel"></div>
     <div class="leg"><i style="background:var(--ok)"></i>Dijawab<i style="background:var(--rg)"></i>Ragu-ragu<i style="background:var(--card);border:1px solid var(--line)"></i>Belum</div>
     <div class="nav"><button class="btn red" id="fin">Selesaikan ujian</button></div>
@@ -98,6 +105,7 @@ function pilih(p){
     var s=document.createElement("script");s.src=p.files[i++]+"?v="+(p.v||1);s.onload=s.onerror=nx;document.head.appendChild(s)})();
 }
 function ready(p){
+  if(!S.length){$("pk").textContent="Soal gagal dimuat. Muat ulang dengan Ctrl+F5, atau periksa apakah file p01-twk.js dan p01-tiu.js ada di folder utama repository.";show("pilih");return}
   $("info").textContent=p.nama+": "+S.length+" soal (TWK "+cnt("TWK")+", TIU "+cnt("TIU")+", TKP "+cnt("TKP")+").";
   old=load();if(old&&!old.done&&old.n===S.length)$("lanjut").classList.remove("hidden");
   show("mulai");
@@ -114,7 +122,9 @@ function start(resume){
 }
 function clock(){
   var s=Math.max(0,Math.round((st.end-Date.now())/1000));
-  $("tm").textContent=("0"+Math.floor(s/60)).slice(-3)+":"+("0"+s%60).slice(-2);
+  var p=function(n){return("0"+n).slice(-2)};
+  $("tm").innerHTML='<span><b>'+p(Math.floor(s/3600))+'</b><small>jam</small></span><i>:</i><span><b>'+p(Math.floor(s%3600/60))+'</b><small>menit</small></span><i>:</i><span><b>'+p(s%60)+'</b><small>detik</small></span>';
+  $("tm").classList.toggle("warn",s<=300);
   if(s<=0){clearInterval(tick);finish(true)}
 }
 function draw(){
@@ -125,6 +135,8 @@ function draw(){
     return '<button class="opt'+(st.ans[st.i]===k?" sel":"")+'" data-k="'+k+'"><span class="l">'+L[k]+'</span><span>'+esc(o)+'</span></button>'}).join("");
   $("rg").textContent=st.rg[st.i]?"Batal ragu-ragu":"Ragu-ragu";
   $("prev").disabled=st.i===0;$("next").disabled=st.i===S.length-1;
+  var d=st.ans.filter(function(a){return a!==null}).length;
+  $("ptxt").textContent="Terjawab "+d+" dari "+S.length;$("pbar").style.width=(100*d/S.length)+"%";
   var h="",cur="";
   S.forEach(function(q,i){
     if(q.s!==cur){cur=q.s;h+=(i?'</div>':'')+'<h3>'+cur+'</h3><div class="grid">'}
