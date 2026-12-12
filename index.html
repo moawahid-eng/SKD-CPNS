@@ -43,6 +43,7 @@ input[type=text]{width:100%;padding:11px 12px;font:inherit;border:1px solid var(
 .rv{border-top:1px solid var(--line);padding:16px 0}.good{color:var(--ok)}.bad{color:var(--bad)}
 .note{background:var(--tint);border-radius:8px;padding:9px 14px;font-size:14px}
 .hidden{display:none!important}
+.ov{position:fixed;inset:0;background:rgba(20,10,40,.55);display:grid;place-items:center;z-index:10;padding:16px}.ov .card{max-width:440px}
 </style>
 </head>
 <body>
@@ -82,12 +83,13 @@ input[type=text]{width:100%;padding:11px 12px;font:inherit;border:1px solid var(
 <section id="hasil" class="hidden"></section>
 </div>
 
+<div class="ov hidden" id="mdl"><div class="card"><h3 style="margin-top:0;font-size:19px;color:var(--ink)">Anda sedang mengerjakan ujian</h3><p>Apa yang ingin Anda lakukan?</p><div class="nav"><button class="btn" id="m1">Lanjutkan ujian</button><button class="btn gh" id="m2">Selesaikan ujian</button><button class="btn red" id="m3">Batalkan ujian</button></div><p class="note" style="margin-top:14px">Membatalkan ujian menghapus semua jawaban dan tidak ada hasil yang disimpan.</p></div></div>
 <script src="paket.js"></script>
 <script>
 (function(){
 var S=[],old=null,DUR=100*60,KEY="skd",L="ABCDE";
 var PG={TWK:65,TIU:80,TKP:166},FULL={TWK:30,TIU:35,TKP:45};
-var st=null,tick=null;
+var st=null,tick=null,active=false;
 function $(i){return document.getElementById(i)}
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
@@ -117,7 +119,7 @@ function start(resume){
     if(!n){$("nama").focus();$("nama").placeholder="Isi nama dulu";return}
     st={nama:n,i:0,ans:S.map(function(){return null}),rg:S.map(function(){return false}),end:Date.now()+DUR*1000,n:S.length,done:false};save();
   }
-  $("who").textContent=st.nama;show("ujian");draw();
+  $("who").textContent=st.nama;show("ujian");draw();active=true;history.pushState({u:1},"");
   clearInterval(tick);tick=setInterval(clock,500);clock();
 }
 function clock(){
@@ -152,6 +154,11 @@ $("fin").onclick=function(){
   var u=st.ans.filter(function(a){return a===null}).length,r=st.rg.filter(Boolean).length;
   if(confirm("Selesaikan ujian sekarang?\nBelum dijawab: "+u+" soal. Ragu-ragu: "+r+" soal."))finish(false)};
 $("go").onclick=function(){start(false)};
+window.addEventListener("popstate",function(){if(active){history.pushState({u:1},"");$("mdl").classList.remove("hidden")}});
+window.addEventListener("beforeunload",function(e){if(active){e.preventDefault();e.returnValue=""}});
+$("m1").onclick=function(){$("mdl").classList.add("hidden")};
+$("m2").onclick=function(){finish(false)};
+$("m3").onclick=function(){active=false;try{localStorage.removeItem(KEY)}catch(e){};location.reload()};
 $("lanjut").onclick=function(){start(true)};
 
 function nilai(i){
@@ -164,7 +171,7 @@ function kunciTxt(x){
   return L[x.a]+". "+x.o[x.a]}
 function jawabTxt(i){var a=st.ans[i];return a===null?"(tidak dijawab)":L[a]+". "+S[i].o[a]}
 function finish(auto){
-  clearInterval(tick);st.done=true;save();
+  active=false;$("mdl").classList.add("hidden");clearInterval(tick);st.done=true;save();
   var tot={TWK:0,TIU:0,TKP:0},mx={TWK:0,TIU:0,TKP:0};
   S.forEach(function(x,i){tot[x.s]+=nilai(i);mx[x.s]+=5});
   st.tot=tot;st.mx=mx;
