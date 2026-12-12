@@ -43,7 +43,9 @@ input[type=text]{width:100%;padding:10px;font:inherit;border:1px solid var(--lin
 <div class="top"><b>Simulasi SKD CPNS</b><span id="who"></span><span class="timer hidden" id="tm">100:00</span></div>
 <div class="wrap">
 
-<section id="mulai" class="card">
+<section id="pilih" class="card"><h2 style="margin-top:0">Pilih paket soal</h2><div id="pk"></div></section>
+
+<section id="mulai" class="card hidden">
   <h2 style="margin-top:0">Simulasi Seleksi Kompetensi Dasar</h2>
   <p>Tes terdiri dari TWK, TIU, dan TKP dengan waktu 100 menit. Hasil dan pembahasan baru muncul setelah Anda menyelesaikan ujian. Jawaban tersimpan otomatis di browser ini, jadi aman bila halaman terbuka ulang.</p>
   <p class="note" id="info"></p>
@@ -73,25 +75,33 @@ input[type=text]{width:100%;padding:10px;font:inherit;border:1px solid var(--lin
 <section id="hasil" class="hidden"></section>
 </div>
 
-<script src="soal-twk.js"></script>
-<script src="soal-tiu.js"></script>
-<script src="soal-tkp1.js"></script>
-<script src="soal-tkp2.js"></script>
+<script src="paket.js"></script>
 <script>
 (function(){
-var S=window.SOAL||[],DUR=100*60,KEY="skd_state_v1",L="ABCDE";
+var S=[],old=null,DUR=100*60,KEY="skd",L="ABCDE";
 var PG={TWK:65,TIU:80,TKP:166},FULL={TWK:30,TIU:35,TKP:45};
 var st=null,tick=null;
 function $(i){return document.getElementById(i)}
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
 function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
-function show(id){["mulai","ujian","hasil"].forEach(function(x){$(x).classList.toggle("hidden",x!==id)});$("tm").classList.toggle("hidden",id!=="ujian")}
+function show(id){["pilih","mulai","ujian","hasil"].forEach(function(x){$(x).classList.toggle("hidden",x!==id)});$("tm").classList.toggle("hidden",id!=="ujian")}
 function cnt(s){return S.filter(function(x){return x.s===s}).length}
 
-$("info").textContent="Bank soal saat ini: "+S.length+" soal (TWK "+cnt("TWK")+", TIU "+cnt("TIU")+", TKP "+cnt("TKP")+").";
-var old=load();
-if(old&&!old.done&&old.n===S.length){$("lanjut").classList.remove("hidden")}
+var PK=window.PAKET||[];
+$("pk").innerHTML=PK.map(function(p,i){return '<button class="opt" data-i="'+i+'"><span class="l">'+esc(p.id)+'</span><span><b>'+esc(p.nama)+'</b><br><small>'+esc(p.desk||"")+'</small></span></button>'}).join("")||"Belum ada paket.";
+$("pk").onclick=function(e){var b=e.target.closest(".opt");if(b)pilih(PK[+b.dataset.i])};
+function pilih(p){
+  KEY="skd_"+p.id;window.SOAL=[];$("pk").textContent="Memuat soal...";var i=0;
+  (function nx(){
+    if(i>=p.files.length){S=window.SOAL;ready(p);return}
+    var s=document.createElement("script");s.src=p.files[i++]+"?v="+(p.v||1);s.onload=s.onerror=nx;document.head.appendChild(s)})();
+}
+function ready(p){
+  $("info").textContent=p.nama+": "+S.length+" soal (TWK "+cnt("TWK")+", TIU "+cnt("TIU")+", TKP "+cnt("TKP")+").";
+  old=load();if(old&&!old.done&&old.n===S.length)$("lanjut").classList.remove("hidden");
+  show("mulai");
+}
 
 function start(resume){
   if(resume){st=old}else{
