@@ -46,6 +46,7 @@ input[type=text]{width:100%;padding:11px 12px;font:inherit;border:1px solid var(
 .fb{width:96px;height:96px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:6px;flex:none}.fb svg{width:100%;height:100%;display:block}
 .ft{font-size:28px;color:var(--mut);padding:0 2px}.fqm{display:grid;place-items:center;font-size:36px;font-weight:700;color:var(--blue2);background:var(--tint)}
 .og{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px}.og .opt{flex-direction:column;align-items:center;margin:0;padding:10px}.og .fb{width:100px;height:100px}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
 .hidden{display:none!important}
 .ov{position:fixed;inset:0;background:rgba(20,10,40,.55);display:grid;place-items:center;z-index:10;padding:16px}.ov .card{max-width:440px}
 </style>
@@ -124,7 +125,7 @@ function start(resume){
     if(!n){$("nama").focus();$("nama").placeholder="Isi nama dulu";return}
     st={nama:n,i:0,ans:S.map(function(){return null}),rg:S.map(function(){return false}),end:Date.now()+DUR*1000,n:S.length,done:false};save();
   }
-  $("who").textContent=st.nama;show("ujian");draw();active=true;history.pushState({u:1},"");
+  $("who").textContent=st.nama;show("ujian");st.ls=null;draw();active=true;history.pushState({u:1},"");
   clearInterval(tick);tick=setInterval(clock,500);clock();
 }
 function clock(){
@@ -135,6 +136,7 @@ function clock(){
   if(s<=0){clearInterval(tick);finish(true)}
 }
 function draw(){
+  var nw=Date.now();if(!st.tm)st.tm=S.map(function(){return 0});if(st.ls!=null&&st.pi!=null)st.tm[st.pi]+=Math.min(300,(nw-st.ls)/1000);st.ls=nw;st.pi=st.i;
   var x=S[st.i];
   $("meta").textContent=x.s+" \u2022 "+x.m+" \u2022 Soal "+(st.i+1)+" dari "+S.length;
   var fg=x.f&&window.FIG&&window.FIG[x.f];
@@ -178,8 +180,39 @@ function kunciTxt(x){
   if(x.s==="TKP"){var k=x.sk.indexOf(5);return "Opsi terbaik (skor 5): "+L[k]+". "+x.o[k]}
   return L[x.a]+". "+x.o[x.a]}
 function jawabTxt(i){var a=st.ans[i];return a===null?"(tidak dijawab)":L[a]+". "+S[i].o[a]}
+var TIPS={
+"Nasionalisme":"Pilih tindakan yang menyelesaikan akar masalah dan membangun, bukan melarang atau membiarkan. Cinta bangsa tidak berarti merendahkan bangsa lain.",
+"Integritas":"Rumus: tolak pelanggaran dengan sopan, jelaskan aturan, lapor lewat jalur resmi. Gratifikasi terkait jabatan dilaporkan, bukan disimpan atau dikembalikan diam-diam.",
+"Bela Negara":"Hafal lima nilai dasar dan empat bentuk bela negara (UU 3/2002 Pasal 9 ayat 2). Ancaman siber termasuk nonmiliter.",
+"Empat Konsensus Kebangsaan":"Kaitkan kata kunci kasus dengan sila, pasal, atau lembaga yang tepat. Ingat empat kali amandemen UUD dan enam urusan pemerintahan absolut.",
+"Bahasa Indonesia":"Periksa satu per satu: kata baku, di- (awalan atau kata depan), pleonasme, jamak ganda. Pada paragraf, cari kalimat yang tidak berhubungan dengan gagasan utama.",
+"Silogisme":"Gambar diagram himpunan atau ubah ke kontraposisi. Jangan menarik kesimpulan yang tidak dinyatakan premis.",
+"Penalaran induktif":"Pilih kesimpulan yang paling mungkin, bukan yang mutlak. Untuk melemahkan argumen, cari penjelasan alternatif seperti bias seleksi.",
+"Analitis":"Tulis tabel posisi, kunci syarat paling pasti lebih dulu, lalu eliminasi. Uji tiap opsi terhadap semua syarat.",
+"Berhitung":"Patuhi urutan operasi (pangkat dan akar, kali dan bagi, lalu tambah dan kurang) dan ubah persen ke pecahan.",
+"Deret angka":"Periksa selisih, rasio, lalu pola selang-seling (suku ganjil dan genap dipisah), pola n pangkat tiga, dan jumlah dua suku sebelumnya.",
+"Perbandingan kuantitatif":"Uji dengan dua nilai yang ekstrem. Jika arahnya berbeda, jawabannya tidak dapat ditentukan.",
+"Soal cerita":"Ubah kalimat menjadi persamaan. Pekerjaan memakai laju per hari; gerak berlawanan memakai kecepatan gabungan setelah memperhitungkan selisih waktu berangkat.",
+"Serial figural":"Catat tiap elemen terpisah (jumlah, posisi, warna, putaran), tentukan satu aturan per elemen, lalu eliminasi opsi yang melanggar salah satunya.",
+"Analogi figural":"Daftar semua perubahan dari A ke B (putar, warna, bentuk, jumlah) dan terapkan berurutan pada C. Bedakan putaran dari pencerminan.",
+"Matriks figural":"Cari aturan antarbaris dan antarkolom (gabungan, XOR, kuadrat Latin, gerak). Buktikan aturan pada baris lain sebelum memilih.",
+"Pelayanan Publik":"Skor 5: tenang, empati, jelaskan, beri solusi tuntas dan tindak lanjut tanpa melanggar prosedur. Hindari menolak tanpa solusi atau menerima imbalan.",
+"Jejaring Kerja":"Skor 5: komunikasi langsung, cari tujuan bersama, tawarkan bantuan, sepakati secara tertulis, eskalasi ke atasan bila perlu. Bukan mengeluh atau mengabaikan.",
+"Sosial Budaya":"Skor 5: hormati perbedaan, belajar dan berdialog, tegur dengan santun bila ada diskriminasi. Jangan ikut mengucilkan atau membiarkan.",
+"Adaptasi terhadap Perkembangan TIK":"Skor 5: pakai teknologi dengan aman (verifikasi, lapor, lindungi data), bantu yang gagap, terus belajar. Hindari menyebar hoaks atau mengabaikan keamanan.",
+"Profesionalisme":"Skor 5: bertanggung jawab, transparan atas kesalahan, sesuai prosedur, mau belajar, komunikatif dengan atasan. Hindari menyembunyikan kesalahan atau melempar tugas.",
+"Anti Radikalisme":"Skor 5: menolak ajakan yang bertentangan dengan Pancasila secara santun, beri argumen konstitusional, lapor lewat jalur resmi. Bukan memutus hubungan atau ikut."};
+function diag(){
+  var m={},ts={TWK:[0,0],TIU:[0,0],TKP:[0,0]},tg={TWK:40,TIU:75,TKP:45};
+  S.forEach(function(x,i){var t=(st.tm&&st.tm[i])||0,e=m[x.m]||(m[x.m]={s:x.s,n:0,p:0,t:0});e.n++;e.p+=nilai(i)/5;e.t+=t;ts[x.s][0]+=t;ts[x.s][1]++});
+  var a=Object.keys(m).map(function(k){var e=m[k];return{k:k,s:e.s,acc:Math.round(100*e.p/e.n),avg:Math.round(e.t/e.n)}}).sort(function(x,y){return x.acc-y.acc});
+  return '<h3 style="margin-top:20px">Diagnosis per materi</h3><table><tr><th>Materi</th><th>Bagian</th><th>Capaian</th><th>Waktu/soal</th></tr>'+
+   a.map(function(e){return '<tr><td>'+esc(e.k)+'</td><td>'+e.s+'</td><td>'+e.acc+'%</td><td>'+e.avg+' dtk</td></tr>'}).join("")+'</table>'+
+   '<p class="meta">Capaian = skor yang diperoleh dibagi skor maksimum materi tersebut.</p>'+
+   '<h3>Prioritas belajar</h3>'+a.slice(0,3).map(function(e){return '<p><b>'+esc(e.k)+'</b> ('+e.acc+'%): '+esc(TIPS[e.k]||"")+'</p>'}).join("")+
+   '<h3>Manajemen waktu</h3><p>'+["TWK","TIU","TKP"].map(function(k){return k+': '+(ts[k][1]?Math.round(ts[k][0]/ts[k][1]):0)+' dtk/soal (acuan saran '+tg[k]+' dtk)'}).join(' &bull; ')+'</p>'}
 function finish(auto){
-  active=false;$("mdl").classList.add("hidden");clearInterval(tick);st.done=true;save();
+  active=false;$("mdl").classList.add("hidden");clearInterval(tick);if(st.ls!=null&&st.tm&&st.pi!=null)st.tm[st.pi]+=Math.min(300,(Date.now()-st.ls)/1000);st.ls=null;st.done=true;save();
   var tot={TWK:0,TIU:0,TKP:0},mx={TWK:0,TIU:0,TKP:0};
   S.forEach(function(x,i){tot[x.s]+=nilai(i);mx[x.s]+=5});
   st.tot=tot;st.mx=mx;
@@ -191,11 +224,11 @@ function finish(auto){
     var ok=x.s==="TKP"?nilai(i)===5:nilai(i)===5;
     return '<div class="rv"><div class="meta">'+(i+1)+'. '+x.s+' \u2022 '+esc(x.m)+'</div><p class="q">'+esc(x.q)+'</p>'+
     '<div>Jawaban Anda: <b class="'+(ok?'good':'bad')+'">'+esc(jawabTxt(i))+'</b>'+(x.s==="TKP"?' (skor '+nilai(i)+')':'')+'</div>'+
-    '<div>Kunci: <b>'+esc(kunciTxt(x))+'</b></div><div class="meta" style="margin-top:6px">Pembahasan: '+esc(x.p)+'</div></div>'}).join("");
+    '<div>Kunci: <b>'+esc(kunciTxt(x))+'</b></div><div class="meta" style="margin-top:6px">Pembahasan: '+esc(x.p)+(x.v?' <i>(verifikasi di sumber resmi)</i>':'')+' &bull; waktu Anda '+Math.round((st.tm&&st.tm[i])||0)+' dtk</div></div>'}).join("");
   $("hasil").className="card";
   $("hasil").innerHTML='<h2 style="margin-top:0">'+(auto?'Waktu habis. ':'')+'Hasil ujian '+esc(st.nama)+'</h2>'+
     '<div class="sc">'+cards+'</div><div>Total skor: <b>'+(tot.TWK+tot.TIU+tot.TKP)+'</b> / '+(mx.TWK+mx.TIU+mx.TKP)+'</div>'+
-    '<div class="nav"><button class="btn" id="dl">Unduh jawaban, kunci, dan pembahasan</button><button class="btn gh" id="ulang">Ujian baru</button></div>'+
+    diag()+'<div class="nav"><button class="btn" id="dl">Unduh jawaban, kunci, dan pembahasan</button><button class="btn gh" id="ulang">Ujian baru</button></div>'+
     '<h3 style="margin-top:20px">Pembahasan</h3>'+rv;
   show("hasil");window.scrollTo(0,0);
   $("dl").onclick=unduh;$("ulang").onclick=function(){try{localStorage.removeItem(KEY)}catch(e){};location.reload()};
@@ -203,8 +236,8 @@ function finish(auto){
 function unduh(){
   var t=st.tot,m=st.mx;
   var rows=S.map(function(x,i){return '<div style="border-top:1px solid #ccc;padding:10px 0"><b>'+(i+1)+'. ['+x.s+' \u2013 '+esc(x.m)+']</b><p style="white-space:pre-wrap">'+esc(x.q)+'</p><ol type="A">'+
-    x.o.map(function(o){return '<li>'+esc(o)+'</li>'}).join("")+'</ol><p>Jawaban Anda: <b>'+esc(jawabTxt(i))+'</b>'+(x.s==="TKP"?' (skor '+nilai(i)+')':'')+'<br>Kunci: <b>'+esc(kunciTxt(x))+'</b><br>Pembahasan: '+esc(x.p)+'</p></div>'}).join("");
-  var html='<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Hasil SKD - '+esc(st.nama)+'</title><style>body{font:15px/1.5 Arial,sans-serif;max-width:800px;margin:20px auto;padding:0 14px}</style></head><body><h1>Hasil Simulasi SKD CPNS</h1><p>Nama: <b>'+esc(st.nama)+'</b><br>TWK: '+t.TWK+'/'+m.TWK+' \u2022 TIU: '+t.TIU+'/'+m.TIU+' \u2022 TKP: '+t.TKP+'/'+m.TKP+'<br>Total: <b>'+(t.TWK+t.TIU+t.TKP)+'/'+(m.TWK+m.TIU+m.TKP)+'</b></p>'+rows+'</body></html>';
+    x.o.map(function(o){return '<li>'+esc(o)+'</li>'}).join("")+'</ol><p>Jawaban Anda: <b>'+esc(jawabTxt(i))+'</b>'+(x.s==="TKP"?' (skor '+nilai(i)+')':'')+'<br>Kunci: <b>'+esc(kunciTxt(x))+'</b><br>Pembahasan: '+esc(x.p)+(x.v?' <i>(verifikasi di sumber resmi)</i>':'')+'</p></div>'}).join("");
+  var html='<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Hasil SKD - '+esc(st.nama)+'</title><style>body{font:15px/1.5 Arial,sans-serif;max-width:800px;margin:20px auto;padding:0 14px}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:4px 8px;text-align:left}</style></head><body><h1>Hasil Simulasi SKD CPNS</h1><p>Nama: <b>'+esc(st.nama)+'</b><br>TWK: '+t.TWK+'/'+m.TWK+' \u2022 TIU: '+t.TIU+'/'+m.TIU+' \u2022 TKP: '+t.TKP+'/'+m.TKP+'<br>Total: <b>'+(t.TWK+t.TIU+t.TKP)+'/'+(m.TWK+m.TIU+m.TKP)+'</b></p>'+diag()+rows+'</body></html>';
   var a=document.createElement("a");
   a.href=URL.createObjectURL(new Blob([html],{type:"text/html"}));
   a.download="hasil-skd-"+st.nama.replace(/\W+/g,"-").toLowerCase()+".html";
