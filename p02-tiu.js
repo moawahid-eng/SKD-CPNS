@@ -50,6 +50,16 @@ T("Soal cerita","Sebanyak 40 liter larutan beralkohol berkadar 30% dicampur deng
 T("Soal cerita","Usia Arga 4 tahun lebih tua daripada Bima. Usia Citra setengah dari jumlah usia Arga dan Bima. Lima tahun yang lalu, jumlah usia ketiganya 45 tahun. Usia Arga sekarang adalah ... tahun.",["20","21","22","23","24"],2,
 "Jalur: Bima = b, Arga = b + 4, Citra = b + 2. Lima tahun lalu: (b−5) + (b−1) + (b−3) = 3b − 9 = 45 ⇒ b = 18, Arga 22. Jebakan: mengurangi 5 hanya sekali, bukan untuk tiga orang. Target 90 dtk."),
 T("Soal cerita","Sebuah toko membeli barang seharga Rp800.000 dan menetapkan harga jual agar memperoleh laba 40% dari modal. Karena sepi, barang dijual dengan diskon 20% dari harga jual tersebut. Persentase laba terhadap modal setelah diskon adalah ...",["12%","16%","20%","8%","24%"],0,
-"Jalur: harga jual 1,4 × 800.000 = 1.120.000; setelah diskon 896.000; laba 96.000 : 800.000 = 12%. Jebakan terbesar C: 40% − 20% = 20% (diskon diambil dari harga jual, bukan modal). Faktor cepat: 1,4 × 0,8 = 1,12. Target 75 dtk.")
+"Jalur: harga jual 1,4 × 800.000 = 1.120.000; setelah diskon 896.000; laba 96.000 : 800.000 = 12%. Jebakan terbesar C: 40% − 20% = 20% (diskon diambil dari harga jual, bukan modal). Faktor cepat: 1,4 × 0,8 = 1,12. Target 75 dtk."),
+T("Serial figural","",[],0,"","p02-26"),
+T("Serial figural","",[],0,"","p02-27"),
+T("Serial figural","",[],0,"","p02-28"),
+T("Serial figural","",[],0,"","p02-29"),
+T("Analogi figural","",[],0,"","p02-30"),
+T("Analogi figural","",[],0,"","p02-31"),
+T("Analogi figural","",[],0,"","p02-32"),
+T("Matriks figural","",[],0,"","p02-33"),
+T("Matriks figural","",[],0,"","p02-34"),
+T("Matriks figural","",[],0,"","p02-35")
 ]);
 })();
